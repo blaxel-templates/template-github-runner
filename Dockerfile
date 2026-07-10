@@ -1,4 +1,4 @@
-FROM ghcr.io/catthehacker/ubuntu:full-24.04
+FROM ghcr.io/catthehacker/ubuntu:act-24.04
 
 USER root
 
