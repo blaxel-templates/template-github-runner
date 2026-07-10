@@ -34,7 +34,10 @@ EOF
 }
 
 start_docker() {
-  command -v dockerd &>/dev/null || return 0
+  if ! command -v dockerd &>/dev/null; then
+    echo "ERROR: dockerd is not installed"
+    return 1
+  fi
 
   local fs_type="unknown"
   local fs_size="unknown"
@@ -78,9 +81,14 @@ start_docker
 
 if [ -n "${BL_EXECUTION_DATA_URL:-}" ]; then
   echo "Fetching task data from Blaxel..."
-  TASK_DATA=$(curl -sf "${BL_EXECUTION_DATA_URL}")
+  TASK_DATA=$(curl --fail --silent --show-error \
+    --retry 3 --retry-all-errors \
+    --connect-timeout 10 --max-time 30 \
+    "${BL_EXECUTION_DATA_URL}")
   JIT_CONFIG=$(echo "${TASK_DATA}" | jq -r ".tasks[${TASK_INDEX}].JIT_CONFIG")
 fi
+
+unset BL_EXECUTION_DATA_URL TASK_DATA
 
 if [ -z "${JIT_CONFIG:-}" ] || [ "${JIT_CONFIG}" = "null" ]; then
   echo "ERROR: JIT_CONFIG not found in task data"
@@ -89,4 +97,6 @@ fi
 
 cd "${RUNNER_DIR}"
 echo "Starting GitHub Actions runner in JIT mode..."
-exec ./run.sh --jitconfig "${JIT_CONFIG}"
+jit_config=${JIT_CONFIG}
+unset JIT_CONFIG
+exec ./run.sh --jitconfig "${jit_config}"
