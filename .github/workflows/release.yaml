@@ -20,3 +20,48 @@ jobs:
       BL_ADMIN_PASSWORD_DEV: ${{ secrets.BL_ADMIN_PASSWORD_DEV }}
       BL_ADMIN_USERNAME_PROD: ${{ secrets.BL_ADMIN_USERNAME_PROD }}
       BL_ADMIN_PASSWORD_PROD: ${{ secrets.BL_ADMIN_PASSWORD_PROD }}
+
+  publish-topics:
+    needs: release
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
+    steps:
+      - name: Publish GitHub Runner catalog topics
+        env:
+          BL_API_URL: ${{ github.ref_name == 'main' && vars.BL_ADMIN_API_URL_PROD || vars.BL_ADMIN_API_URL_DEV }}
+          BL_ADMIN_USERNAME: ${{ github.ref_name == 'main' && secrets.BL_ADMIN_USERNAME_PROD || secrets.BL_ADMIN_USERNAME_DEV }}
+          BL_ADMIN_PASSWORD: ${{ github.ref_name == 'main' && secrets.BL_ADMIN_PASSWORD_PROD || secrets.BL_ADMIN_PASSWORD_DEV }}
+        run: |
+          repo_json=$(curl --fail --silent --show-error "https://api.github.com/repos/${GITHUB_REPOSITORY}")
+          body=$(jq -n \
+            --arg name "${GITHUB_REPOSITORY##*/}" \
+            --arg description "$(jq -r '.description // ""' <<<"${repo_json}")" \
+            --arg url "https://github.com/${GITHUB_REPOSITORY}" \
+            --arg defaultBranch "$(jq -r '.default_branch' <<<"${repo_json}")" \
+            --arg icon "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/icon.png" \
+            --arg iconDark "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/icon-dark.png" \
+            --arg sha "${GITHUB_SHA}" \
+            --argjson starCount "$(jq '.stargazers_count' <<<"${repo_json}")" \
+            --argjson forksCount "$(jq '.forks_count' <<<"${repo_json}")" \
+            '{
+              name: $name,
+              description: $description,
+              url: $url,
+              topics: ["blaxel", "job", "github-runner"],
+              defaultBranch: $defaultBranch,
+              icon: $icon,
+              iconDark: $iconDark,
+              starCount: $starCount,
+              downloadCount: 0,
+              forksCount: $forksCount,
+              sha: $sha,
+              hidden: false,
+              variables: []
+            }')
+
+          curl --fail-with-body --silent --show-error \
+            --request PUT \
+            --user "${BL_ADMIN_USERNAME}:${BL_ADMIN_PASSWORD}" \
+            --header "Content-Type: application/json" \
+            --data "${body}" \
+            "${BL_API_URL}/admin/templates/${GITHUB_REPOSITORY##*/}"
