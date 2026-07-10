@@ -1,0 +1,17 @@
+name: Blaxel runner smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: YOUR_WORKSPACE/github-runner
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect runner
+        run: |
+          uname -a
+          docker version

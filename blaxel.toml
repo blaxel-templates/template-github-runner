@@ -1,0 +1,26 @@
+type = "job"
+name = "github-runner"
+
+[build]
+slim = false
+
+[runtime]
+diskPercent = 5
+memory = 16384
+timeout = 3600
+maxRetries = 0
+
+[[volumes]]
+name = "docker"
+mountPath = "/var/lib/docker"
+type = "ephemeral"
+sizeMb = 10240
+
+[[volumes]]
+name = "tmp"
+mountPath = "/tmp"
+type = "ephemeral"
+sizeMb = 102400
+
+[githubRunner]
+repositories = ["owner/repo"]
