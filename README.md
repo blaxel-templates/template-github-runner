@@ -32,11 +32,6 @@ The initial image build can take several minutes.
 1. Open the deployed job in the Blaxel console.
 2. Open **Settings** and find **GitHub Runner**.
 3. Install the Blaxel GitHub App for the repository.
-4. Redeploy the job without rebuilding the image:
-
-```bash
-bl deploy --skip-build
-```
 
 ## Add a workflow
 
