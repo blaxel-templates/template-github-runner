@@ -2,7 +2,7 @@ FROM ghcr.io/catthehacker/ubuntu:act-24.04
 
 USER root
 
-ARG RUNNER_VERSION=2.335.0
+ARG RUNNER_VERSION=2.336.0
 
 RUN apt-get update -qq \
     && apt-get install -y -qq --no-install-recommends \
