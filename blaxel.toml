@@ -21,6 +21,3 @@ name = "tmp"
 mountPath = "/tmp"
 type = "ephemeral"
 sizeMb = 102400
-
-[githubRunner]
-repositories = ["owner/repo"]

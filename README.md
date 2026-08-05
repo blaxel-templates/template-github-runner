@@ -8,17 +8,6 @@ Run GitHub Actions jobs on ephemeral Blaxel micro-VMs. Each workflow job gets a 
 - The Blaxel CLI installed and authenticated
 - A GitHub repository where you can install the Blaxel GitHub App
 
-## Configure
-
-Update the allowed repositories in `blaxel.toml`:
-
-```toml
-[githubRunner]
-repositories = ["your-org/your-repository"]
-```
-
-Adjust memory, timeout, or ephemeral volume sizes if your workflows need different resources.
-
 ## Deploy
 
 ```bash
@@ -31,7 +20,18 @@ The initial image build can take several minutes.
 
 1. Open the deployed job in the Blaxel console.
 2. Open **Settings** and find **GitHub Runner**.
-3. Install the Blaxel GitHub App for the repository.
+3. Add your repository and install the Blaxel GitHub App when prompted.
+
+## Keep repository settings in code
+
+After the first deployment, record the allowed repositories in `blaxel.toml` so later deployments preserve the setting:
+
+```toml
+[githubRunner]
+repositories = ["your-org/your-repository"]
+```
+
+You can also adjust memory, timeout, or ephemeral volume sizes for your workflows.
 
 ## Add a workflow
 
